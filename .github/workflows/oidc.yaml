@@ -4,9 +4,8 @@ on:
   push:
     branches:
       - main
-  workflow_dispatch:   # Allows manual triggering
+  workflow_dispatch:
 
-# OIDC permissions for keyless authentication
 permissions:
   id-token: write
   contents: read
@@ -26,7 +25,6 @@ jobs:
           echo "// Updating timestamp for deployment on $(date)" >> js/script.js
           echo "// Deployment ID: ${{ github.run_id }}" >> js/script.js
 
-      # Configure AWS credentials via OIDC
       - name: Configure AWS credentials via OIDC
         uses: aws-actions/configure-aws-credentials@v4
         with:
@@ -35,7 +33,7 @@ jobs:
           aws-region: ap-south-1
 
       - name: Debug Bucket Name
-        run: echo "Bucket is: ${{ secrets.S3_BUCKET }}"
+        run: echo "Bucket is: gautam-2611"
 
       - name: Deploy to S3
         run: aws s3 sync . s3://gautam-2611/ --delete
