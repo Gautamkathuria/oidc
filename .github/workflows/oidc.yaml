@@ -1,0 +1,41 @@
+name: Deploy Static Website to S3
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:   # Allows manual triggering
+
+# OIDC permissions for keyless authentication
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Update deployment timestamp
+        run: |
+          mkdir -p js
+          touch js/script.js
+          echo "// Updating timestamp for deployment on $(date)" >> js/script.js
+          echo "// Deployment ID: ${{ github.run_id }}" >> js/script.js
+
+      # Configure AWS credentials via OIDC
+      - name: Configure AWS credentials via OIDC
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::082447916188:role/GitHubOIDCRole
+          role-session-name: GitHubActions-${{ github.run_id }}
+          aws-region: ap-south-1
+
+      - name: Debug Bucket Name
+        run: echo "Bucket is: ${{ secrets.S3_BUCKET }}"
+
+      - name: Deploy to S3
+        run: aws s3 sync . s3://gautam-2611/ --delete
